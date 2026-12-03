@@ -35,6 +35,18 @@ connect();
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 
+// multer error handler
+app.use((err, req, res, next) => {
+  if (err.name === "MulterError") {
+    const message = err.code === "LIMIT_FILE_SIZE" ? "File too large. Maximum allowed size is 5MB." : err.message;
+    return res.status(400).json({ success: false, message, data: null });
+  }
+  if (err.message === "Only image files are allowed.") {
+    return res.status(400).json({ success: false, message: err.message, data: null });
+  }
+  next(err);
+});
+
 app.listen(4300, () => {
   log("Server is running on port 4300");
 });

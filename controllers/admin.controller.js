@@ -1,5 +1,6 @@
 const Admin = require("../models/admin.model.js");
 const { sendSuccess, sendError } = require("../utils/response.js");
+const { uploadImage, deleteImage, extractPublicId } = require("../utils/cloudinary.js");
 
 const ALLOWED_FIELDS = ["name", "title", "description", "email", "githubUrl", "linkedinUrl", "resumeUrl", "customLinks"];
 
@@ -57,4 +58,37 @@ const formatAdmin = (admin) => ({
   customLinks: admin.customLinks,
 });
 
-module.exports = { updateProfile };
+const uploadProfileImage = async (req, res) => {
+  const currentAdmin = await Admin.findById(req.admin._id);
+  const oldImageUrl = currentAdmin.profileImage;
+
+  let uploadResult;
+  try {
+    uploadResult = await uploadImage(req.file.buffer, "profile-api/profile-images");
+  } catch {
+    return sendError(res, 500, "Failed to upload image. Please try again.");
+  }
+
+  let admin;
+  try {
+    admin = await Admin.findByIdAndUpdate(
+      req.admin._id,
+      { profileImage: uploadResult.secure_url },
+      { new: true, runValidators: true }
+    );
+  } catch {
+    await deleteImage(uploadResult.public_id).catch(() => {});
+    return sendError(res, 500, "Failed to save image. Please try again.");
+  }
+
+  if (oldImageUrl) {
+    const oldPublicId = extractPublicId(oldImageUrl);
+    await deleteImage(oldPublicId).catch(() => {});
+  }
+
+  return sendSuccess(res, 200, "Profile image uploaded successfully.", {
+    admin: formatAdmin(admin),
+  });
+};
+
+module.exports = { updateProfile, uploadProfileImage };
