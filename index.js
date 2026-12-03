@@ -11,6 +11,7 @@ const { log } = require("node:console");
 
 //helpers
 const { connect } = require("./data/db.js");
+require("./config/cloudinary.js");
 
 //routers
 const authRouter = require("./routers/auth.router.js");
