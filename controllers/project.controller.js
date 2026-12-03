@@ -3,6 +3,7 @@ const Project = require("../models/project.model.js");
 const Technology = require("../models/technology.model.js");
 const Tag = require("../models/tag.model.js");
 const { sendSuccess, sendError } = require("../utils/response.js");
+const { uploadImage, deleteImage, extractPublicId } = require("../utils/cloudinary.js");
 
 const createProject = async (req, res) => {
   const {
@@ -214,4 +215,78 @@ const deleteProject = async (req, res) => {
   return sendSuccess(res, 200, "Project deleted successfully.");
 };
 
-module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject };
+const uploadProjectImage = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  const oldImageUrl = project.image;
+
+  let uploadResult;
+  try {
+    uploadResult = await uploadImage(req.file.buffer, "profile-api/project-images");
+  } catch {
+    return sendError(res, 500, "Failed to upload image. Please try again.");
+  }
+
+  let updatedProject;
+  try {
+    updatedProject = await Project.findByIdAndUpdate(
+      project._id,
+      { image: uploadResult.secure_url },
+      { new: true }
+    )
+      .populate("technologies", "name catId")
+      .populate("tags", "name");
+  } catch {
+    await deleteImage(uploadResult.public_id).catch(() => {});
+    return sendError(res, 500, "Failed to save image. Please try again.");
+  }
+
+  if (oldImageUrl) {
+    const oldPublicId = extractPublicId(oldImageUrl);
+    await deleteImage(oldPublicId).catch(() => {});
+  }
+
+  return sendSuccess(res, 200, "Project image uploaded successfully.", { project: updatedProject });
+};
+
+const removeProjectImage = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  if (!project.image) {
+    return sendError(res, 400, "No project image to remove.");
+  }
+
+  const publicId = extractPublicId(project.image);
+
+  try {
+    await deleteImage(publicId);
+  } catch {
+    return sendError(res, 500, "Failed to delete image from storage. Please try again.");
+  }
+
+  const updatedProject = await Project.findByIdAndUpdate(
+    project._id,
+    { image: null },
+    { new: true }
+  )
+    .populate("technologies", "name catId")
+    .populate("tags", "name");
+
+  return sendSuccess(res, 200, "Project image removed successfully.", { project: updatedProject });
+};
+
+module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject, uploadProjectImage, removeProjectImage };
