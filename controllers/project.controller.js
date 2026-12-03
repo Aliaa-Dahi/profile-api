@@ -325,4 +325,48 @@ const reorderProjects = async (req, res) => {
   return sendSuccess(res, 200, "Projects reordered successfully.");
 };
 
-module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject, uploadProjectImage, removeProjectImage, reorderProjects };
+const reorderDescriptionItems = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  const { description } = req.body;
+
+  if (!Array.isArray(description) || description.length !== project.description.length) {
+    return sendError(res, 400, "The submitted description must contain all existing items exactly once.");
+  }
+
+  const existingCounts = {};
+  for (const item of project.description) {
+    existingCounts[item] = (existingCounts[item] || 0) + 1;
+  }
+
+  const submittedCounts = {};
+  for (const item of description) {
+    submittedCounts[item] = (submittedCounts[item] || 0) + 1;
+  }
+
+  const existing = Object.entries(existingCounts);
+  const isValid = existing.every(([item, count]) => submittedCounts[item] === count);
+
+  if (!isValid) {
+    return sendError(res, 400, "The submitted description must contain all existing items exactly once.");
+  }
+
+  const updatedProject = await Project.findByIdAndUpdate(
+    project._id,
+    { description },
+    { new: true, runValidators: true }
+  )
+    .populate("technologies", "name catId")
+    .populate("tags", "name");
+
+  return sendSuccess(res, 200, "Description reordered successfully.", { project: updatedProject });
+};
+
+module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject, uploadProjectImage, removeProjectImage, reorderProjects, reorderDescriptionItems };

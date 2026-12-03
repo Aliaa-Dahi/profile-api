@@ -34,6 +34,12 @@ const experienceSchema = new mongoose.Schema(
       required: true,
       default: false,
     },
+    order: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+    },
   },
   { timestamps: true }
 );

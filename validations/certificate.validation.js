@@ -1,5 +1,5 @@
 const { z } = require("zod");
-const { idParamSchema } = require("./technology.validation.js");
+const { idParamSchema, reorderIdsSchema } = require("./technology.validation.js");
 
 const createCertificateSchema = z
   .object({
@@ -22,4 +22,4 @@ const updateCertificateSchema = z
   })
   .strict();
 
-module.exports = { createCertificateSchema, updateCertificateSchema, idParamSchema };
+module.exports = { createCertificateSchema, updateCertificateSchema, idParamSchema, reorderIdsSchema };

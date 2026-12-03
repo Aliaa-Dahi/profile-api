@@ -15,6 +15,9 @@ const formatGig = (gig) => ({
 const createGig = async (req, res) => {
   const { title, url } = req.body;
 
+  const last = await Gig.findOne({ adminId: req.admin._id }).sort({ order: -1 }).select("order");
+  const nextOrder = last ? last.order + 1 : 0;
+
   let imageUrl = null;
   let imagePublicId = null;
 
@@ -37,7 +40,7 @@ const createGig = async (req, res) => {
       url,
       image: imageUrl,
       publicId: imagePublicId,
-      order: 0,
+      order: nextOrder,
     });
   } catch {
     if (imagePublicId) {
@@ -50,7 +53,7 @@ const createGig = async (req, res) => {
 };
 
 const getAllGigs = async (req, res) => {
-  const gigs = await Gig.find().sort({ order: 1 }).select("-adminId -publicId");
+  const gigs = await Gig.find().sort({ order: 1, _id: 1 }).select("-adminId -publicId");
 
   return sendSuccess(res, 200, "Gigs retrieved successfully.", { gigs });
 };
@@ -139,4 +142,36 @@ const deleteGig = async (req, res) => {
   return sendSuccess(res, 200, "Gig deleted successfully.");
 };
 
-module.exports = { createGig, getAllGigs, updateGig, deleteGig };
+const reorderGigs = async (req, res) => {
+  const { ids } = req.body;
+
+  const existing = await Gig.find({ adminId: req.admin._id }).select("_id");
+  const existingIds = existing.map((g) => g._id.toString());
+
+  if (ids.length !== existingIds.length) {
+    return sendError(res, 400, "The submitted list must contain all gigs exactly once.");
+  }
+
+  const submittedSet = new Set(ids);
+  const allMatch = existingIds.every((id) => submittedSet.has(id));
+  if (!allMatch) {
+    return sendError(res, 400, "The submitted list must contain all gigs exactly once.");
+  }
+
+  const bulkOps = ids.map((id, index) => ({
+    updateOne: {
+      filter: { _id: id, adminId: req.admin._id },
+      update: { $set: { order: index } },
+    },
+  }));
+
+  const result = await Gig.bulkWrite(bulkOps, { ordered: false });
+
+  if (result.modifiedCount + result.matchedCount < ids.length) {
+    return sendError(res, 500, "Reorder partially failed. Please try again.");
+  }
+
+  return sendSuccess(res, 200, "Gigs reordered successfully.");
+};
+
+module.exports = { createGig, getAllGigs, updateGig, deleteGig, reorderGigs };

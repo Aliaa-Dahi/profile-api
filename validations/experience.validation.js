@@ -1,5 +1,5 @@
 const { z } = require("zod");
-const { idParamSchema } = require("./technology.validation.js");
+const { idParamSchema, reorderIdsSchema } = require("./technology.validation.js");
 
 const createExperienceSchema = z
   .object({
@@ -53,4 +53,4 @@ const updateExperienceSchema = z
     }
   });
 
-module.exports = { createExperienceSchema, updateExperienceSchema, idParamSchema };
+module.exports = { createExperienceSchema, updateExperienceSchema, idParamSchema, reorderIdsSchema };

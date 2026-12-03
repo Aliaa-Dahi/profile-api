@@ -14,6 +14,9 @@ const formatCertificate = (cert) => ({
 const createCertificate = async (req, res) => {
   const { title } = req.body;
 
+  const last = await Certificate.findOne({ adminId: req.admin._id }).sort({ order: -1 }).select("order");
+  const nextOrder = last ? last.order + 1 : 0;
+
   let uploadResult;
   try {
     uploadResult = await uploadFile(req.file.buffer, "profile-api/certificates");
@@ -28,7 +31,7 @@ const createCertificate = async (req, res) => {
       title,
       url: uploadResult.secure_url,
       publicId: uploadResult.public_id,
-      order: 0,
+      order: nextOrder,
     });
   } catch {
     await deleteImage(uploadResult.public_id).catch(() => {});
@@ -42,7 +45,7 @@ const createCertificate = async (req, res) => {
 
 const getAllCertificates = async (req, res) => {
   const certificates = await Certificate.find()
-    .sort({ order: 1 })
+    .sort({ order: 1, _id: 1 })
     .select("-adminId -publicId");
 
   return sendSuccess(res, 200, "Certificates retrieved successfully.", { certificates });
@@ -127,4 +130,36 @@ const deleteCertificate = async (req, res) => {
   return sendSuccess(res, 200, "Certificate deleted successfully.");
 };
 
-module.exports = { createCertificate, getAllCertificates, updateCertificate, deleteCertificate };
+const reorderCertificates = async (req, res) => {
+  const { ids } = req.body;
+
+  const existing = await Certificate.find({ adminId: req.admin._id }).select("_id");
+  const existingIds = existing.map((c) => c._id.toString());
+
+  if (ids.length !== existingIds.length) {
+    return sendError(res, 400, "The submitted list must contain all certificates exactly once.");
+  }
+
+  const submittedSet = new Set(ids);
+  const allMatch = existingIds.every((id) => submittedSet.has(id));
+  if (!allMatch) {
+    return sendError(res, 400, "The submitted list must contain all certificates exactly once.");
+  }
+
+  const bulkOps = ids.map((id, index) => ({
+    updateOne: {
+      filter: { _id: id, adminId: req.admin._id },
+      update: { $set: { order: index } },
+    },
+  }));
+
+  const result = await Certificate.bulkWrite(bulkOps, { ordered: false });
+
+  if (result.modifiedCount + result.matchedCount < ids.length) {
+    return sendError(res, 500, "Reorder partially failed. Please try again.");
+  }
+
+  return sendSuccess(res, 200, "Certificates reordered successfully.");
+};
+
+module.exports = { createCertificate, getAllCertificates, updateCertificate, deleteCertificate, reorderCertificates };

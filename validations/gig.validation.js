@@ -1,5 +1,5 @@
 const { z } = require("zod");
-const { idParamSchema } = require("./technology.validation.js");
+const { idParamSchema, reorderIdsSchema } = require("./technology.validation.js");
 
 const createGigSchema = z
   .object({
@@ -31,4 +31,4 @@ const updateGigSchema = z
   })
   .strict();
 
-module.exports = { createGigSchema, updateGigSchema, idParamSchema };
+module.exports = { createGigSchema, updateGigSchema, idParamSchema, reorderIdsSchema };

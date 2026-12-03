@@ -6,6 +6,24 @@ const idParamSchema = z.object({
   id: objectIdSchema,
 });
 
+const reorderIdsSchema = z
+  .object({
+    ids: z
+      .array(objectIdSchema)
+      .min(1, "ids must contain at least one item."),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    const unique = new Set(data.ids);
+    if (unique.size !== data.ids.length) {
+      ctx.addIssue({
+        path: ["ids"],
+        code: z.ZodIssueCode.custom,
+        message: "ids must not contain duplicates.",
+      });
+    }
+  });
+
 const createTechnologySchema = z
   .object({
     name: z
@@ -29,4 +47,4 @@ const updateTechnologySchema = z
   })
   .strict();
 
-module.exports = { createTechnologySchema, updateTechnologySchema, idParamSchema };
+module.exports = { createTechnologySchema, updateTechnologySchema, idParamSchema, reorderIdsSchema };
