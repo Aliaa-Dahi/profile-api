@@ -91,4 +91,30 @@ const uploadProfileImage = async (req, res) => {
   });
 };
 
-module.exports = { updateProfile, uploadProfileImage };
+const removeProfileImage = async (req, res) => {
+  const currentAdmin = await Admin.findById(req.admin._id);
+
+  if (!currentAdmin.profileImage) {
+    return sendError(res, 400, "No profile image to remove.");
+  }
+
+  const publicId = extractPublicId(currentAdmin.profileImage);
+
+  try {
+    await deleteImage(publicId);
+  } catch {
+    return sendError(res, 500, "Failed to delete image from storage. Please try again.");
+  }
+
+  const admin = await Admin.findByIdAndUpdate(
+    req.admin._id,
+    { profileImage: null },
+    { new: true }
+  );
+
+  return sendSuccess(res, 200, "Profile image removed successfully.", {
+    admin: formatAdmin(admin),
+  });
+};
+
+module.exports = { updateProfile, uploadProfileImage, removeProfileImage };
