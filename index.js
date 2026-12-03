@@ -14,6 +14,7 @@ const { connect } = require("./data/db.js");
 
 //routers
 const authRouter = require("./routers/auth.router.js");
+const adminRouter = require("./routers/admin.router.js");
 
 const app = express();
 
@@ -31,6 +32,7 @@ connect();
 
 // routes
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
 
 app.listen(4300, () => {
   log("Server is running on port 4300");
