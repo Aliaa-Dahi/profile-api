@@ -22,6 +22,7 @@ const techCategoryRouter = require("./routers/techCategory.router.js");
 const tagRouter = require("./routers/tag.router.js");
 const experienceRouter = require("./routers/experience.router.js");
 const certificateRouter = require("./routers/certificate.router.js");
+const gigRouter = require("./routers/gig.router.js");
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.use("/api/tech-categories", techCategoryRouter);
 app.use("/api/tags", tagRouter);
 app.use("/api/experiences", experienceRouter);
 app.use("/api/certificates", certificateRouter);
+app.use("/api/gigs", gigRouter);
 
 // multer error handler
 app.use((err, req, res, next) => {
