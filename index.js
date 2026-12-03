@@ -21,6 +21,7 @@ const technologyRouter = require("./routers/technology.router.js");
 const techCategoryRouter = require("./routers/techCategory.router.js");
 const tagRouter = require("./routers/tag.router.js");
 const experienceRouter = require("./routers/experience.router.js");
+const certificateRouter = require("./routers/certificate.router.js");
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use("/api/technologies", technologyRouter);
 app.use("/api/tech-categories", techCategoryRouter);
 app.use("/api/tags", tagRouter);
 app.use("/api/experiences", experienceRouter);
+app.use("/api/certificates", certificateRouter);
 
 // multer error handler
 app.use((err, req, res, next) => {
@@ -51,7 +53,7 @@ app.use((err, req, res, next) => {
     const message = err.code === "LIMIT_FILE_SIZE" ? "File too large. Maximum allowed size is 5MB." : err.message;
     return res.status(400).json({ success: false, message, data: null });
   }
-  if (err.message === "Only image files are allowed.") {
+  if (err.message === "Only image files are allowed." || err.message === "Only JPEG, PNG, WebP, and PDF files are allowed.") {
     return res.status(400).json({ success: false, message: err.message, data: null });
   }
   next(err);
