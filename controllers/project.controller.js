@@ -87,4 +87,70 @@ const getProjectBySlug = async (req, res) => {
   return sendSuccess(res, 200, "Project retrieved successfully.", { project });
 };
 
-module.exports = { createProject, getAllProjects, getProjectBySlug };
+const updateProject = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  const { slug, technologies, tags, repositoryUrls, ...rest } = req.body;
+
+  if (slug !== undefined && slug !== project.slug) {
+    const existing = await Project.findOne({ slug });
+    if (existing) {
+      return sendError(res, 409, "Slug is already in use.");
+    }
+  }
+
+  if (technologies !== undefined && technologies.length > 0) {
+    const uniqueTechIds = [...new Set(technologies)];
+    const foundTechs = await Technology.find({ _id: { $in: uniqueTechIds } }).select("_id");
+    if (foundTechs.length !== uniqueTechIds.length) {
+      return sendError(res, 400, "Some technology IDs do not exist.");
+    }
+  }
+
+  if (tags !== undefined && tags.length > 0) {
+    const uniqueTagIds = [...new Set(tags)];
+    const foundTags = await Tag.find({ _id: { $in: uniqueTagIds } }).select("_id");
+    if (foundTags.length !== uniqueTagIds.length) {
+      return sendError(res, 400, "Some tag IDs do not exist.");
+    }
+  }
+
+  const updates = { ...rest };
+
+  if (slug !== undefined) updates.slug = slug;
+  if (technologies !== undefined) {
+    updates.technologies = [...new Set(technologies)].map((id) => new mongoose.Types.ObjectId(id));
+  }
+  if (tags !== undefined) {
+    updates.tags = [...new Set(tags)].map((id) => new mongoose.Types.ObjectId(id));
+  }
+  if (repositoryUrls !== undefined) {
+    updates.repositoryUrls = [...new Set(repositoryUrls)];
+  }
+
+  let updatedProject;
+  try {
+    updatedProject = await Project.findByIdAndUpdate(project._id, updates, {
+      new: true,
+      runValidators: true,
+    })
+      .populate("technologies", "name catId")
+      .populate("tags", "name");
+  } catch (err) {
+    if (err.code === 11000) {
+      return sendError(res, 409, "Slug is already in use.");
+    }
+    throw err;
+  }
+
+  return sendSuccess(res, 200, "Project updated successfully.", { project: updatedProject });
+};
+
+module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject };
