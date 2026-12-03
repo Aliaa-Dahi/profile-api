@@ -68,11 +68,7 @@ const deleteTechCategory = async (req, res) => {
     return sendError(res, 404, "Tech category not found.");
   }
 
-  const assignedCount = await Technology.countDocuments({ catId: category._id });
-  if (assignedCount > 0) {
-    return sendError(res, 409, "Cannot delete category: technologies are still assigned to it.");
-  }
-
+  await Technology.updateMany({ catId: category._id }, { $set: { catId: null } });
   await TechCategory.findByIdAndDelete(category._id);
 
   return sendSuccess(res, 200, "Tech category deleted successfully.");

@@ -13,7 +13,7 @@ const technologySchema = new mongoose.Schema(
     catId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "TechCategory",
-      required: true,
+      default: null,
     },
     adminId: {
       type: mongoose.Schema.Types.ObjectId,
