@@ -54,6 +54,10 @@ const adminSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    resumePublicId: {
+      type: String,
+      default: null,
+    },
     customLinks: {
       type: [customLinkSchema],
       default: [],

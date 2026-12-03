@@ -10,7 +10,6 @@ const updateProfileSchema = z
     email: z.string().trim().toLowerCase().email("Email must be a valid email address.").max(254, "Email must be at most 254 characters.").optional(),
     githubUrl: urlSchema.nullable().optional(),
     linkedinUrl: urlSchema.nullable().optional(),
-    resumeUrl: urlSchema.nullable().optional(),
     customLinks: z
       .array(
         z.object({

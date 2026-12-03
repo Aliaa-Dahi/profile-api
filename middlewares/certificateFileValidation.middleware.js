@@ -19,7 +19,7 @@ const validateCertificateFile = async (req, res, next) => {
 
 const requireCertificateFile = async (req, res, next) => {
   if (!req.file) {
-    return sendError(res, 400, "No certificate file provided.");
+    return sendError(res, 400, "No file provided.");
   }
 
   const detected = await fromBuffer(req.file.buffer);

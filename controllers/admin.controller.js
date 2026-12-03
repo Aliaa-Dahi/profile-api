@@ -1,8 +1,8 @@
 const Admin = require("../models/admin.model.js");
 const { sendSuccess, sendError } = require("../utils/response.js");
-const { uploadImage, deleteImage, extractPublicId } = require("../utils/cloudinary.js");
+const { uploadImage, uploadFile, deleteImage, extractPublicId } = require("../utils/cloudinary.js");
 
-const ALLOWED_FIELDS = ["name", "title", "description", "email", "githubUrl", "linkedinUrl", "resumeUrl", "customLinks"];
+const ALLOWED_FIELDS = ["name", "title", "description", "email", "githubUrl", "linkedinUrl", "customLinks"];
 
 const updateProfile = async (req, res) => {
   const updates = {};
@@ -117,4 +117,60 @@ const removeProfileImage = async (req, res) => {
   });
 };
 
-module.exports = { updateProfile, uploadProfileImage, removeProfileImage };
+const uploadResume = async (req, res) => {
+  const currentAdmin = await Admin.findById(req.admin._id);
+  const oldPublicId = currentAdmin.resumePublicId;
+
+  let uploadResult;
+  try {
+    uploadResult = await uploadFile(req.file.buffer, "profile-api/resumes");
+  } catch {
+    return sendError(res, 500, "Failed to upload resume. Please try again.");
+  }
+
+  let admin;
+  try {
+    admin = await Admin.findByIdAndUpdate(
+      req.admin._id,
+      { resumeUrl: uploadResult.secure_url, resumePublicId: uploadResult.public_id },
+      { new: true }
+    );
+  } catch {
+    await deleteImage(uploadResult.public_id).catch(() => {});
+    return sendError(res, 500, "Failed to save resume. Please try again.");
+  }
+
+  if (oldPublicId) {
+    await deleteImage(oldPublicId).catch(() => {});
+  }
+
+  return sendSuccess(res, 200, "Resume uploaded successfully.", {
+    admin: formatAdmin(admin),
+  });
+};
+
+const removeResume = async (req, res) => {
+  const currentAdmin = await Admin.findById(req.admin._id);
+
+  if (!currentAdmin.resumeUrl) {
+    return sendError(res, 400, "No resume to remove.");
+  }
+
+  try {
+    await deleteImage(currentAdmin.resumePublicId);
+  } catch {
+    return sendError(res, 500, "Failed to delete resume from storage. Please try again.");
+  }
+
+  const admin = await Admin.findByIdAndUpdate(
+    req.admin._id,
+    { resumeUrl: null, resumePublicId: null },
+    { new: true }
+  );
+
+  return sendSuccess(res, 200, "Resume removed successfully.", {
+    admin: formatAdmin(admin),
+  });
+};
+
+module.exports = { updateProfile, uploadProfileImage, removeProfileImage, uploadResume, removeResume };
