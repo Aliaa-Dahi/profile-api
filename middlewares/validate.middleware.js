@@ -31,4 +31,20 @@ const validateParams = (schema) => (req, res, next) => {
   next();
 };
 
-module.exports = { validate, validateParams };
+const validateQuery = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.query);
+
+  if (!result.success) {
+    const errors = result.error.errors.map((err) => ({
+      field: err.path.join("."),
+      message: err.message,
+    }));
+
+    return sendError(res, 400, "Invalid query parameters.", { errors });
+  }
+
+  req.query = result.data;
+  next();
+};
+
+module.exports = { validate, validateParams, validateQuery };

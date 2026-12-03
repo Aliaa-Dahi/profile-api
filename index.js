@@ -25,6 +25,7 @@ const certificateRouter = require("./routers/certificate.router.js");
 const gigRouter = require("./routers/gig.router.js");
 const themeRouter = require("./routers/theme.router.js");
 const contactRouter = require("./routers/contact.router.js");
+const searchRouter = require("./routers/search.router.js");
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use("/api/certificates", certificateRouter);
 app.use("/api/gigs", gigRouter);
 app.use("/api/theme", themeRouter);
 app.use("/api/contact", contactRouter);
+app.use("/api/search", searchRouter);
 
 
 // multer error handler
