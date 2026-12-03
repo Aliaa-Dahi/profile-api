@@ -153,4 +153,65 @@ const updateProject = async (req, res) => {
   return sendSuccess(res, 200, "Project updated successfully.", { project: updatedProject });
 };
 
-module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject };
+const archiveProject = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  if (project.status === "Archived") {
+    return sendError(res, 400, "Project is already archived.");
+  }
+
+  project.previousStatus = project.status;
+  project.status = "Archived";
+  await project.save();
+
+  await project.populate("technologies", "name catId");
+  await project.populate("tags", "name");
+
+  return sendSuccess(res, 200, "Project archived successfully.", { project });
+};
+
+const restoreProject = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  if (project.status !== "Archived") {
+    return sendError(res, 400, "Project is not archived.");
+  }
+
+  project.status = project.previousStatus;
+  project.previousStatus = null;
+  await project.save();
+
+  await project.populate("technologies", "name catId");
+  await project.populate("tags", "name");
+
+  return sendSuccess(res, 200, "Project restored successfully.", { project });
+};
+
+const deleteProject = async (req, res) => {
+  const project = await Project.findOneAndDelete({
+    slug: req.params.slug,
+    adminId: req.admin._id,
+  });
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  return sendSuccess(res, 200, "Project deleted successfully.");
+};
+
+module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject };

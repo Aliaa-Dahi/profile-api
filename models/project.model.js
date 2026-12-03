@@ -72,6 +72,11 @@ const projectSchema = new mongoose.Schema(
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Tag" }],
       default: [],
     },
+    previousStatus: {
+      type: String,
+      enum: ["Completed", "In Progress"],
+      default: null,
+    },
   },
   { timestamps: true }
 );

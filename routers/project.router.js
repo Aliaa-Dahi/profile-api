@@ -1,5 +1,13 @@
 const { Router } = require("express");
-const { createProject, getAllProjects, getProjectBySlug, updateProject } = require("../controllers/project.controller.js");
+const {
+  createProject,
+  getAllProjects,
+  getProjectBySlug,
+  updateProject,
+  archiveProject,
+  restoreProject,
+  deleteProject,
+} = require("../controllers/project.controller.js");
 const { protect } = require("../middlewares/auth.middleware.js");
 const { validate, validateParams } = require("../middlewares/validate.middleware.js");
 const { createProjectSchema, updateProjectSchema, slugParamSchema } = require("../validations/project.validation.js");
@@ -10,5 +18,8 @@ router.get("/", getAllProjects);
 router.get("/:slug", validateParams(slugParamSchema), getProjectBySlug);
 router.post("/", protect, validate(createProjectSchema), createProject);
 router.patch("/:slug", protect, validateParams(slugParamSchema), validate(updateProjectSchema), updateProject);
+router.patch("/:slug/archive", protect, validateParams(slugParamSchema), archiveProject);
+router.patch("/:slug/restore", protect, validateParams(slugParamSchema), restoreProject);
+router.delete("/:slug", protect, validateParams(slugParamSchema), deleteProject);
 
 module.exports = router;
