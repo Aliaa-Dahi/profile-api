@@ -24,8 +24,13 @@ const experienceRouter = require("./routers/experience.router.js");
 const certificateRouter = require("./routers/certificate.router.js");
 const gigRouter = require("./routers/gig.router.js");
 const themeRouter = require("./routers/theme.router.js");
+const contactRouter = require("./routers/contact.router.js");
 
 const app = express();
+
+app.set("trust proxy", 1);
+
+app.set("trust proxy", 1);
 
 app.use(express.json());
 app.use(
@@ -50,6 +55,8 @@ app.use("/api/experiences", experienceRouter);
 app.use("/api/certificates", certificateRouter);
 app.use("/api/gigs", gigRouter);
 app.use("/api/theme", themeRouter);
+app.use("/api/contact", contactRouter);
+
 
 // multer error handler
 app.use((err, req, res, next) => {
