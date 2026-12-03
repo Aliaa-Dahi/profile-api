@@ -4,6 +4,15 @@ const objectIdSchema = z
   .string()
   .regex(/^[a-f\d]{24}$/i, "Must be a valid ID.");
 
+const slugParamSchema = z.object({
+  slug: z
+    .string()
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Invalid slug format."
+    ),
+});
+
 const createProjectSchema = z
   .object({
     title: z
@@ -45,4 +54,4 @@ const createProjectSchema = z
   })
   .strict();
 
-module.exports = { createProjectSchema };
+module.exports = { createProjectSchema, slugParamSchema };

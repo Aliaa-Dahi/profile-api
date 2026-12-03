@@ -35,7 +35,7 @@ connect();
 // routes
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
-app.use("/api/admin/projects", projectRouter);
+app.use("/api/projects", projectRouter);
 app.use("/api/admin/projects", projectRouter);
 
 // multer error handler

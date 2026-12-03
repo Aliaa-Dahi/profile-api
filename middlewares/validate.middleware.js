@@ -16,4 +16,19 @@ const validate = (schema) => (req, res, next) => {
   next();
 };
 
-module.exports = { validate };
+const validateParams = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.params);
+
+  if (!result.success) {
+    const errors = result.error.errors.map((err) => ({
+      field: err.path.join("."),
+      message: err.message,
+    }));
+
+    return sendError(res, 400, "Invalid request parameters.", { errors });
+  }
+
+  next();
+};
+
+module.exports = { validate, validateParams };

@@ -48,9 +48,7 @@ const createProject = async (req, res) => {
       status,
       projectType,
       previewUrl: previewUrl ?? null,
-      repositoryUrls: repositoryUrls
-        ? [...new Set(repositoryUrls)]
-        : [],
+      repositoryUrls: repositoryUrls ? [...new Set(repositoryUrls)] : [],
       technologies: technologies
         ? [...new Set(technologies)].map((id) => new mongoose.Types.ObjectId(id))
         : [],
@@ -68,4 +66,25 @@ const createProject = async (req, res) => {
   return sendSuccess(res, 201, "Project created successfully.", { project });
 };
 
-module.exports = { createProject };
+const getAllProjects = async (req, res) => {
+  const projects = await Project.find({ status: { $ne: "Archived" } });
+
+  return sendSuccess(res, 200, "Projects retrieved successfully.", { projects });
+};
+
+const getProjectBySlug = async (req, res) => {
+  const project = await Project.findOne({
+    slug: req.params.slug,
+    status: { $ne: "Archived" },
+  })
+    .populate("technologies", "name catId")
+    .populate("tags", "name");
+
+  if (!project) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  return sendSuccess(res, 200, "Project retrieved successfully.", { project });
+};
+
+module.exports = { createProject, getAllProjects, getProjectBySlug };
