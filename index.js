@@ -23,6 +23,7 @@ const tagRouter = require("./routers/tag.router.js");
 const experienceRouter = require("./routers/experience.router.js");
 const certificateRouter = require("./routers/certificate.router.js");
 const gigRouter = require("./routers/gig.router.js");
+const themeRouter = require("./routers/theme.router.js");
 
 const app = express();
 
@@ -48,6 +49,7 @@ app.use("/api/tags", tagRouter);
 app.use("/api/experiences", experienceRouter);
 app.use("/api/certificates", certificateRouter);
 app.use("/api/gigs", gigRouter);
+app.use("/api/theme", themeRouter);
 
 // multer error handler
 app.use((err, req, res, next) => {
