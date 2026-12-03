@@ -17,6 +17,8 @@ require("./config/cloudinary.js");
 const authRouter = require("./routers/auth.router.js");
 const adminRouter = require("./routers/admin.router.js");
 const projectRouter = require("./routers/project.router.js");
+const technologyRouter = require("./routers/technology.router.js");
+const techCategoryRouter = require("./routers/techCategory.router.js");
 
 const app = express();
 
@@ -36,7 +38,8 @@ connect();
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/projects", projectRouter);
-app.use("/api/admin/projects", projectRouter);
+app.use("/api/technologies", technologyRouter);
+app.use("/api/tech-categories", techCategoryRouter);
 
 // multer error handler
 app.use((err, req, res, next) => {
