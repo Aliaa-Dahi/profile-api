@@ -1,0 +1,71 @@
+const mongoose = require("mongoose");
+const Project = require("../models/project.model.js");
+const Technology = require("../models/technology.model.js");
+const Tag = require("../models/tag.model.js");
+const { sendSuccess, sendError } = require("../utils/response.js");
+
+const createProject = async (req, res) => {
+  const {
+    title,
+    slug,
+    description,
+    status,
+    projectType,
+    previewUrl,
+    repositoryUrls,
+    technologies,
+    tags,
+  } = req.body;
+
+  const existingSlug = await Project.findOne({ slug });
+  if (existingSlug) {
+    return sendError(res, 409, "Slug is already in use.");
+  }
+
+  if (technologies && technologies.length > 0) {
+    const uniqueTechIds = [...new Set(technologies)];
+    const foundTechs = await Technology.find({ _id: { $in: uniqueTechIds } }).select("_id");
+    if (foundTechs.length !== uniqueTechIds.length) {
+      return sendError(res, 400, "Some technology IDs do not exist.");
+    }
+  }
+
+  if (tags && tags.length > 0) {
+    const uniqueTagIds = [...new Set(tags)];
+    const foundTags = await Tag.find({ _id: { $in: uniqueTagIds } }).select("_id");
+    if (foundTags.length !== uniqueTagIds.length) {
+      return sendError(res, 400, "Some tag IDs do not exist.");
+    }
+  }
+
+  let project;
+  try {
+    project = await Project.create({
+      adminId: req.admin._id,
+      title,
+      slug,
+      description,
+      status,
+      projectType,
+      previewUrl: previewUrl ?? null,
+      repositoryUrls: repositoryUrls
+        ? [...new Set(repositoryUrls)]
+        : [],
+      technologies: technologies
+        ? [...new Set(technologies)].map((id) => new mongoose.Types.ObjectId(id))
+        : [],
+      tags: tags
+        ? [...new Set(tags)].map((id) => new mongoose.Types.ObjectId(id))
+        : [],
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      return sendError(res, 409, "Slug is already in use.");
+    }
+    throw err;
+  }
+
+  return sendSuccess(res, 201, "Project created successfully.", { project });
+};
+
+module.exports = { createProject };

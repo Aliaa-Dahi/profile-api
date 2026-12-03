@@ -16,6 +16,7 @@ require("./config/cloudinary.js");
 //routers
 const authRouter = require("./routers/auth.router.js");
 const adminRouter = require("./routers/admin.router.js");
+const projectRouter = require("./routers/project.router.js");
 
 const app = express();
 
@@ -34,6 +35,8 @@ connect();
 // routes
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/admin/projects", projectRouter);
+app.use("/api/admin/projects", projectRouter);
 
 // multer error handler
 app.use((err, req, res, next) => {
