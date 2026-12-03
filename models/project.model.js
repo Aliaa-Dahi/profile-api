@@ -77,6 +77,12 @@ const projectSchema = new mongoose.Schema(
       enum: ["Completed", "In Progress"],
       default: null,
     },
+    order: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+    },
   },
   { timestamps: true }
 );

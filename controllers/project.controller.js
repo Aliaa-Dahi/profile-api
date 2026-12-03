@@ -39,6 +39,11 @@ const createProject = async (req, res) => {
     }
   }
 
+  const lastProject = await Project.findOne({ adminId: req.admin._id })
+    .sort({ order: -1 })
+    .select("order");
+  const nextOrder = lastProject ? lastProject.order + 1 : 0;
+
   let project;
   try {
     project = await Project.create({
@@ -56,6 +61,7 @@ const createProject = async (req, res) => {
       tags: tags
         ? [...new Set(tags)].map((id) => new mongoose.Types.ObjectId(id))
         : [],
+      order: nextOrder,
     });
   } catch (err) {
     if (err.code === 11000) {
@@ -68,7 +74,8 @@ const createProject = async (req, res) => {
 };
 
 const getAllProjects = async (req, res) => {
-  const projects = await Project.find({ status: { $ne: "Archived" } });
+  const projects = await Project.find({ status: { $in: ["Completed", "In Progress"] } })
+    .sort({ order: 1, _id: 1 });
 
   return sendSuccess(res, 200, "Projects retrieved successfully.", { projects });
 };
@@ -289,4 +296,33 @@ const removeProjectImage = async (req, res) => {
   return sendSuccess(res, 200, "Project image removed successfully.", { project: updatedProject });
 };
 
-module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject, uploadProjectImage, removeProjectImage };
+const reorderProjects = async (req, res) => {
+  const { slugs } = req.body;
+
+  const projects = await Project.find({
+    slug: { $in: slugs },
+    adminId: req.admin._id,
+  }).select("slug");
+
+  if (projects.length !== slugs.length) {
+    return sendError(res, 400, "Some slugs do not belong to your projects.");
+  }
+
+  const slugToId = {};
+  for (const p of projects) {
+    slugToId[p.slug] = p._id;
+  }
+
+  const bulkOps = slugs.map((slug, index) => ({
+    updateOne: {
+      filter: { _id: slugToId[slug] },
+      update: { $set: { order: index } },
+    },
+  }));
+
+  await Project.bulkWrite(bulkOps);
+
+  return sendSuccess(res, 200, "Projects reordered successfully.");
+};
+
+module.exports = { createProject, getAllProjects, getProjectBySlug, updateProject, archiveProject, restoreProject, deleteProject, uploadProjectImage, removeProjectImage, reorderProjects };

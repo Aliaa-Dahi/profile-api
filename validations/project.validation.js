@@ -83,4 +83,29 @@ const updateProjectSchema = z
   })
   .strict();
 
-module.exports = { createProjectSchema, updateProjectSchema, slugParamSchema };
+const reorderProjectsSchema = z
+  .object({
+    slugs: z
+      .array(
+        z
+          .string()
+          .regex(
+            /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+            "Each slug must be a valid project slug."
+          )
+      )
+      .min(1, "slugs must contain at least one item."),
+  })
+  .strict()
+  .superRefine((data, ctx) => {
+    const unique = new Set(data.slugs);
+    if (unique.size !== data.slugs.length) {
+      ctx.addIssue({
+        path: ["slugs"],
+        code: z.ZodIssueCode.custom,
+        message: "slugs must not contain duplicates.",
+      });
+    }
+  });
+
+module.exports = { createProjectSchema, updateProjectSchema, slugParamSchema, reorderProjectsSchema };

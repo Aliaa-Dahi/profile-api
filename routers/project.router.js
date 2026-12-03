@@ -9,18 +9,20 @@ const {
   deleteProject,
   uploadProjectImage,
   removeProjectImage,
+  reorderProjects,
 } = require("../controllers/project.controller.js");
 const { protect } = require("../middlewares/auth.middleware.js");
 const { validate, validateParams } = require("../middlewares/validate.middleware.js");
 const { validateImageType } = require("../middlewares/imageUpload.middleware.js");
-const { createProjectSchema, updateProjectSchema, slugParamSchema } = require("../validations/project.validation.js");
+const { createProjectSchema, updateProjectSchema, slugParamSchema, reorderProjectsSchema } = require("../validations/project.validation.js");
 const upload = require("../config/multer.js");
 
 const router = Router();
 
 router.get("/", getAllProjects);
-router.get("/:slug", validateParams(slugParamSchema), getProjectBySlug);
 router.post("/", protect, validate(createProjectSchema), createProject);
+router.put("/reorder", protect, validate(reorderProjectsSchema), reorderProjects);
+router.get("/:slug", validateParams(slugParamSchema), getProjectBySlug);
 router.put("/:slug/image", protect, validateParams(slugParamSchema), upload.single("projectImage"), validateImageType, uploadProjectImage);
 router.patch("/:slug", protect, validateParams(slugParamSchema), validate(updateProjectSchema), updateProject);
 router.patch("/:slug/archive", protect, validateParams(slugParamSchema), archiveProject);
