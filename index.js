@@ -20,6 +20,7 @@ const projectRouter = require("./routers/project.router.js");
 const technologyRouter = require("./routers/technology.router.js");
 const techCategoryRouter = require("./routers/techCategory.router.js");
 const tagRouter = require("./routers/tag.router.js");
+const experienceRouter = require("./routers/experience.router.js");
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use("/api/projects", projectRouter);
 app.use("/api/technologies", technologyRouter);
 app.use("/api/tech-categories", techCategoryRouter);
 app.use("/api/tags", tagRouter);
+app.use("/api/experiences", experienceRouter);
 
 // multer error handler
 app.use((err, req, res, next) => {
