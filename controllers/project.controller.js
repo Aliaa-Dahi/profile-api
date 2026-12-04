@@ -83,7 +83,7 @@ const getAllProjects = async (req, res) => {
 const getProjectBySlug = async (req, res) => {
   const project = await Project.findOne({
     slug: req.params.slug,
-    status: { $ne: "Archived" },
+    status: { $in: ["Completed", "In Progress"] },
   })
     .populate("technologies", "name catId")
     .populate("tags", "name");
@@ -210,7 +210,7 @@ const restoreProject = async (req, res) => {
 };
 
 const deleteProject = async (req, res) => {
-  const project = await Project.findOneAndDelete({
+  const project = await Project.findOne({
     slug: req.params.slug,
     adminId: req.admin._id,
   });
@@ -218,6 +218,17 @@ const deleteProject = async (req, res) => {
   if (!project) {
     return sendError(res, 404, "Project not found.");
   }
+
+  if (project.image) {
+    const publicId = extractPublicId(project.image);
+    try {
+      await deleteImage(publicId);
+    } catch {
+      return sendError(res, 500, "Failed to delete project image. Please try again.");
+    }
+  }
+
+  await Project.findByIdAndDelete(project._id);
 
   return sendSuccess(res, 200, "Project deleted successfully.");
 };
@@ -299,17 +310,21 @@ const removeProjectImage = async (req, res) => {
 const reorderProjects = async (req, res) => {
   const { slugs } = req.body;
 
-  const projects = await Project.find({
-    slug: { $in: slugs },
-    adminId: req.admin._id,
-  }).select("slug");
+  const allAdminProjects = await Project.find({ adminId: req.admin._id }).select("slug");
+  const allAdminSlugs = allAdminProjects.map((p) => p.slug);
 
-  if (projects.length !== slugs.length) {
-    return sendError(res, 400, "Some slugs do not belong to your projects.");
+  if (slugs.length !== allAdminSlugs.length) {
+    return sendError(res, 400, "The submitted list must contain all projects exactly once.");
+  }
+
+  const allAdminSlugSet = new Set(allAdminSlugs);
+  const allMatch = slugs.every((s) => allAdminSlugSet.has(s));
+  if (!allMatch) {
+    return sendError(res, 400, "The submitted list must contain all projects exactly once.");
   }
 
   const slugToId = {};
-  for (const p of projects) {
+  for (const p of allAdminProjects) {
     slugToId[p.slug] = p._id;
   }
 

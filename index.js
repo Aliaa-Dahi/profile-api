@@ -13,6 +13,9 @@ const { log } = require("node:console");
 const { connect } = require("./data/db.js");
 require("./config/cloudinary.js");
 
+//middlewares
+const { errorHandler } = require("./middlewares/error.middleware.js");
+
 //routers
 const authRouter = require("./routers/auth.router.js");
 const adminRouter = require("./routers/admin.router.js");
@@ -28,8 +31,6 @@ const contactRouter = require("./routers/contact.router.js");
 const searchRouter = require("./routers/search.router.js");
 
 const app = express();
-
-app.set("trust proxy", 1);
 
 app.set("trust proxy", 1);
 
@@ -59,19 +60,10 @@ app.use("/api/theme", themeRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/search", searchRouter);
 
-
-// multer error handler
-app.use((err, req, res, next) => {
-  if (err.name === "MulterError") {
-    const message = err.code === "LIMIT_FILE_SIZE" ? "File too large. Maximum allowed size is 5MB." : err.message;
-    return res.status(400).json({ success: false, message, data: null });
-  }
-  if (err.message === "Only image files are allowed." || err.message === "Only JPEG, PNG, WebP, and PDF files are allowed.") {
-    return res.status(400).json({ success: false, message: err.message, data: null });
-  }
-  next(err);
-});
+// global error handler
+app.use(errorHandler);
 
 app.listen(4300, () => {
   log("Server is running on port 4300");
 });
+ 

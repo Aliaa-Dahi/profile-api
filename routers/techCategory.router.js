@@ -6,7 +6,7 @@ const { createTechCategorySchema, updateTechCategorySchema, idParamSchema, reord
 
 const router = Router();
 
-router.get("/", protect, getAllTechCategories);
+router.get("/", getAllTechCategories);
 router.post("/", protect, validate(createTechCategorySchema), createTechCategory);
 router.put("/reorder", protect, validate(reorderIdsSchema), reorderTechCategories);
 router.patch("/:id", protect, validateParams(idParamSchema), validate(updateTechCategorySchema), updateTechCategory);

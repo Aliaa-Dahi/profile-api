@@ -1,14 +1,16 @@
 const bcrypt = require("bcrypt");
+const ms = require("ms");
 const Admin = require("../models/admin.model.js");
 const Session = require("../models/session.model.js");
 const { signToken, hashToken } = require("../utils/jwt.js");
 const { sendSuccess, sendError } = require("../utils/response.js");
 
+const cookieMaxAge = () => ms(process.env.JWT_EXPIRES_IN || "7d");
+
 const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
   sameSite: "strict",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
 const login = async (req, res) => {
@@ -31,7 +33,7 @@ const login = async (req, res) => {
   const token = signToken(admin._id);
   const tokenHash = hashToken(token);
 
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + cookieMaxAge());
 
   await Session.create({
     tokenHash,
@@ -39,7 +41,7 @@ const login = async (req, res) => {
     adminId: admin._id,
   });
 
-  res.cookie("token", token, COOKIE_OPTIONS);
+  res.cookie("token", token, { ...COOKIE_OPTIONS, maxAge: cookieMaxAge() });
 
   return sendSuccess(res, 200, "Logged in successfully.", {
     admin: {
