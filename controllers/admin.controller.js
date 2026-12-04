@@ -173,4 +173,16 @@ const removeResume = async (req, res) => {
   });
 };
 
-module.exports = { updateProfile, uploadProfileImage, removeProfileImage, uploadResume, removeResume };
+const getPublicProfile = async (req, res) => {
+  const admin = await Admin.findOne().select(
+    "name title description profileImage githubUrl linkedinUrl resumeUrl customLinks"
+  );
+
+  if (!admin) {
+    return sendError(res, 404, "Profile not found.");
+  }
+
+  return sendSuccess(res, 200, "Profile retrieved successfully.", { admin });
+};
+
+module.exports = { updateProfile, uploadProfileImage, removeProfileImage, uploadResume, removeResume, getPublicProfile };

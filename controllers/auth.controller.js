@@ -5,6 +5,8 @@ const Session = require("../models/session.model.js");
 const { signToken, hashToken } = require("../utils/jwt.js");
 const { sendSuccess, sendError } = require("../utils/response.js");
 
+// ms is a function provided by an npm package called ms.
+// It converts human-readable time strings into milliseconds.
 const cookieMaxAge = () => ms(process.env.JWT_EXPIRES_IN || "7d");
 
 const COOKIE_OPTIONS = {
@@ -21,12 +23,9 @@ const login = async (req, res) => {
   }
 
   const admin = await Admin.findOne({ email: email.toLowerCase().trim() });
-  if (!admin) {
-    return sendError(res, 401, "Invalid email or password.");
-  }
-
   const isMatch = await bcrypt.compare(password, admin.password);
-  if (!isMatch) {
+
+  if (!admin || !isMatch) {
     return sendError(res, 401, "Invalid email or password.");
   }
 

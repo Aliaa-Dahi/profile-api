@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { updateProfile, uploadProfileImage, removeProfileImage, uploadResume, removeResume } = require("../controllers/admin.controller.js");
+const { updateProfile, uploadProfileImage, removeProfileImage, uploadResume, removeResume, getPublicProfile } = require("../controllers/admin.controller.js");
 const { protect } = require("../middlewares/auth.middleware.js");
 const { validate } = require("../middlewares/validate.middleware.js");
 const { validateImageType } = require("../middlewares/imageUpload.middleware.js");
@@ -10,6 +10,7 @@ const certificateUpload = require("../config/certificateUpload.js");
 
 const router = Router();
 
+router.get("/profile", getPublicProfile);
 router.patch("/profile", protect, validate(updateProfileSchema), updateProfile);
 router.put("/profile/image", protect, upload.single("profileImage"), validateImageType, uploadProfileImage);
 router.delete("/profile/image", protect, removeProfileImage);
