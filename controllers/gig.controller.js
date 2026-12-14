@@ -6,6 +6,7 @@ const formatGig = (gig) => ({
   _id: gig._id,
   title: gig.title,
   url: gig.url,
+  platform: gig.platform ?? null,
   image: gig.image,
   order: gig.order,
   createdAt: gig.createdAt,
@@ -13,7 +14,7 @@ const formatGig = (gig) => ({
 });
 
 const createGig = async (req, res) => {
-  const { title, url } = req.body;
+  const { title, url, platform } = req.body;
 
   const last = await Gig.findOne({ adminId: req.admin._id }).sort({ order: -1 }).select("order");
   const nextOrder = last ? last.order + 1 : 0;
@@ -38,6 +39,7 @@ const createGig = async (req, res) => {
       adminId: req.admin._id,
       title,
       url,
+      platform: platform ?? null,
       image: imageUrl,
       publicId: imagePublicId,
       order: nextOrder,
@@ -68,8 +70,8 @@ const updateGig = async (req, res) => {
     return sendError(res, 404, "Gig not found.");
   }
 
-  const { title, url } = req.body;
-  const hasTextUpdate = title !== undefined || url !== undefined;
+  const { title, url, platform } = req.body;
+  const hasTextUpdate = title !== undefined || url !== undefined || platform !== undefined;
   const hasFileUpdate = !!req.file;
 
   if (!hasTextUpdate && !hasFileUpdate) {
@@ -79,6 +81,7 @@ const updateGig = async (req, res) => {
   const updates = {};
   if (title !== undefined) updates.title = title;
   if (url !== undefined) updates.url = url;
+  if (platform !== undefined) updates.platform = platform;
 
   if (hasFileUpdate) {
     let uploadResult;

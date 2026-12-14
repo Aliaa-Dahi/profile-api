@@ -6,7 +6,7 @@ const { createTechnologySchema, updateTechnologySchema, idParamSchema } = requir
 
 const router = Router();
 
-router.get("/", protect, getAllTechnologies);
+router.get("/", getAllTechnologies);
 router.post("/", protect, validate(createTechnologySchema), createTechnology);
 router.patch("/:id", protect, validateParams(idParamSchema), validate(updateTechnologySchema), updateTechnology);
 router.delete("/:id", protect, validateParams(idParamSchema), deleteTechnology);

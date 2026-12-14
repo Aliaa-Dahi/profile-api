@@ -19,6 +19,12 @@ const gigSchema = new mongoose.Schema(
       required: true,
       maxlength: 2048,
     },
+    platform: {
+      type: String,
+      default: null,
+      trim: true,
+      maxlength: 100,
+    },
     image: {
       type: String,
       default: null,

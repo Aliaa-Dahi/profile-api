@@ -32,7 +32,7 @@ const createTechnology = async (req, res) => {
 };
 
 const getAllTechnologies = async (req, res) => {
-  const technologies = await Technology.find({ adminId: req.admin._id }).populate("catId", "name order");
+  const technologies = await Technology.find().populate("catId", "name order");
 
   return sendSuccess(res, 200, "Technologies retrieved successfully.", { technologies });
 };

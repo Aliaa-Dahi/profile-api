@@ -12,6 +12,11 @@ const createGigSchema = z
       .string()
       .url("URL must be a valid URL.")
       .max(2048, "URL must be at most 2048 characters."),
+    platform: z
+      .string()
+      .trim()
+      .max(100, "Platform must be at most 100 characters.")
+      .optional(),
   })
   .strict();
 
@@ -27,6 +32,11 @@ const updateGigSchema = z
       .string()
       .url("URL must be a valid URL.")
       .max(2048, "URL must be at most 2048 characters.")
+      .optional(),
+    platform: z
+      .string()
+      .trim()
+      .max(100, "Platform must be at most 100 characters.")
       .optional(),
   })
   .strict();
